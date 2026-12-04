@@ -12,7 +12,6 @@ LOG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "eve
 MODEL_NAME = "ArcFace"
 THRESHOLD = 0.80
 
-# Создаем папку логов
 os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
 
 def main():
@@ -37,10 +36,8 @@ def main():
         if not ret:
             break
 
-        # Ищем людей
         results = yolo(frame, classes=[0], conf=0.4, verbose=False)[0]
         
-        # Рисуем рамки вокруг всех найденных людей
         for box in results.boxes:
             x1, y1, x2, y2 = map(int, box.xyxy[0])
             cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
@@ -49,25 +46,20 @@ def main():
         
         key = cv2.waitKey(1) & 0xFF
         
-        # Если нажат ПРОБЕЛ
         if key == ord(' '):
             print("\n[ТЕСТ] Начинаю распознавание по нажатию кнопки...")
             
-            # Если людей не найдено
             if len(results.boxes) == 0:
                 print("[ТЕСТ] YOLO не видит людей в кадре!")
                 continue
                 
-            # Берем первого найденного человека
             box = results.boxes[0]
             x1, y1, x2, y2 = map(int, box.xyxy[0])
             
-            # Вырезаем область с лицом (верхняя половина туловища)
             h = y2 - y1
             face_y2 = y1 + int(h * 0.5)
             person_crop = frame[y1:face_y2, x1:x2]
             
-            # Сохраняем вырезанное лицо, чтобы посмотреть, что видит DeepFace
             cv2.imwrite("test_face.jpg", person_crop)
             print("[ТЕСТ] Фото лица сохранено как 'test_face.jpg'. Смотрите в папке проекта.")
 
